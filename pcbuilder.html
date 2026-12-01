@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PCBuilder – Herramientas para montar tu PC</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--fg:#14171f;--muted:#5d6678;--line:#dfe3ea;--accent:#2f5bff;--accent2:#e6ecff;--ok:#12805c;--warn:#b26a00;--bad:#c62828;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1218;--card:#181c25;--fg:#e8ebf2;--muted:#9aa3b5;--line:#2a3040;--accent:#6d8cff;--accent2:#222a45;--ok:#4cc79a;--warn:#f0b24d;--bad:#ff7b7b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1218;--card:#181c25;--fg:#e8ebf2;--muted:#9aa3b5;--line:#2a3040;--accent:#6d8cff;--accent2:#222a45;--ok:#4cc79a;--warn:#f0b24d;--bad:#ff7b7b;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+h1{margin:0;font-size:1.7rem}h1 span{color:var(--accent)}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.cfg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px}
+select,input[type=number]{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px}
+.tabs button,.btn{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:9px 14px;border-radius:999px;font:inherit;font-size:.92rem;cursor:pointer;white-space:nowrap}
+.tabs button.on,.btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+section{display:none}section.on{display:block}
+h2{margin:0 0 12px;font-size:1.15rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:150px 1fr 70px;gap:10px;align-items:center;padding:6px 0;font-size:.9rem}
+.bar{height:10px;border-radius:6px;background:var(--accent2);overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.row.hl .bar i{background:var(--ok)}.row b{text-align:right}
+.res{background:var(--accent2);border-radius:12px;padding:14px;margin-top:12px}
+.big{font-size:2rem;font-weight:700;color:var(--accent)}
+.chk{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.chk:last-child{border:0}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.ic{font-weight:700;width:22px;flex:none}
+.note{font-size:.8rem;color:var(--muted);margin-top:14px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+.stack{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:10px 0}
+@media (max-width:600px){.cfg,.grid2{grid-template-columns:1fr}.row{grid-template-columns:110px 1fr 56px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>PC<span>Builder</span></h1></header>
+<p class="sub">Compara componentes, estima FPS, comprueba compatibilidad y calcula la fuente que necesitas.</p>
+
+<div class="card"><div class="cfg">
+<div><label for="cpu">Procesador</label><select id="cpu"></select></div>
+<div><label for="gpu">Tarjeta gráfica</label><select id="gpu"></select></div>
+</div></div>
+
+<nav class="tabs" id="tabs">
+<button data-t="cmp" class="on">Comparador</button><button data-t="fps">Calculadora de FPS</button><button data-t="cmpt">Compatibilidad</button><button data-t="psu">Fuente de alimentación</button>
+</nav>
+
+<section id="cmp" class="on card">
+<h2>Comparador de procesadores y gráficas</h2>
+<div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn on" id="tCpu">Procesadores</button><button class="btn" id="tGpu">Gráficas</button></div>
+<div class="grid2"><div><label for="cA">Componente A</label><select id="cA"></select></div><div><label for="cB">Componente B</label><select id="cB"></select></div></div>
+<div class="res" id="cmpRes"></div>
+<h2 style="margin-top:18px">Ranking de rendimiento en juegos</h2>
+<div id="rank"></div>
+</section>
+
+<section id="fps" class="card">
+<h2>Calculadora de FPS estimados</h2>
+<div class="grid2"><div><label for="res">Resolución</label><select id="res"><option value="1">1080p (Full HD)</option><option value="0.72" selected>1440p (QHD)</option><option value="0.42">4K (UHD)</option></select></div>
+<div><label for="qual">Calidad gráfica</label><select id="qual"><option value="1.45">Baja</option><option value="1.2">Media</option><option value="1" selected>Alta</option><option value="0.8">Ultra</option></select></div></div>
+<div class="scroll"><table><thead><tr><th>Juego</th><th>FPS estimados</th><th>Limita</th></tr></thead><tbody id="fpsBody"></tbody></table></div>
+<div class="res" id="fpsSum"></div>
+</section>
+
+<section id="cmpt" class="card">
+<h2>Compatibilidad de componentes</h2>
+<div class="grid2"><div><label for="mb">Placa base</label><select id="mb"></select></div><div><label for="ram">Memoria RAM</label><select id="ram"><option>DDR4</option><option selected>DDR5</option></select></div>
+<div><label for="cs">Caja</label><select id="cs"></select></div><div><label for="pw">Fuente (W)</label><input type="number" id="pw" value="650" min="300" max="1600" step="50"></div></div>
+<div id="chks"></div>
+</section>
+
+<section id="psu" class="card">
+<h2>Calculadora de fuente de alimentación</h2>
+<div class="grid2">
+<div><label for="nr">Módulos de RAM</label><input type="number" id="nr" value="2" min="1" max="4"></div>
+<div><label for="ns">Unidades SSD / NVMe</label><input type="number" id="ns" value="1" min="0" max="8"></div>
+<div><label for="nh">Discos duros (HDD)</label><input type="number" id="nh" value="0" min="0" max="8"></div>
+<div><label for="nf">Ventiladores</label><input type="number" id="nf" value="4" min="0" max="12"></div></div>
+<label style="display:flex;gap:8px;align-items:center;color:var(--fg)"><input type="checkbox" id="oc"> Voy a hacer overclock</label>
+<div class="res" id="psuRes"></div>
+</section>
+
+<p class="note">Los datos son estimaciones orientativas basadas en rendimiento relativo medio; los resultados reales varían según el juego, la RAM, las temperaturas y el modelo concreto. Comprueba siempre las especificaciones del fabricante antes de comprar.</p>
+</div>
+
+<script>
+const CPUS=[
+["Ryzen 5 5600","AM4",6,12,76,72,62],["Ryzen 7 5800X3D","AM4",8,16,142,88,72],["Ryzen 5 7600","AM5",6,12,88,82,70],
+["Ryzen 7 7800X3D","AM5",8,16,120,100,85],["Ryzen 9 7950X","AM5",16,32,230,92,140],["Ryzen 7 9800X3D","AM5",8,16,160,112,92],
+["Core i5-12400F","LGA1700",6,12,117,70,62],["Core i5-13600K","LGA1700",14,20,181,90,120],["Core i7-14700K","LGA1700",20,28,253,95,150],
+["Core i9-14900K","LGA1700",24,32,253,98,170],["Core Ultra 7 265K","LGA1851",20,20,250,92,155]];
+const GPUS=[
+["GTX 1660 Super",6,125,230,38],["RTX 3060",12,170,242,52],["Radeon RX 6600",8,132,190,45],["RTX 4060",8,115,240,60],
+["RTX 4060 Ti",8,160,245,72],["Radeon RX 7700 XT",12,245,280,88],["RTX 4070",12,200,245,100],["Radeon RX 7800 XT",16,263,267,108],
+["RTX 4070 Super",12,220,245,115],["RTX 5070",12,250,300,118],["RTX 4070 Ti Super",16,285,310,130],["Radeon RX 9070 XT",16,304,320,145],
+["Radeon RX 7900 XTX",24,355,287,158],["RTX 4080 Super",16,320,310,160],["RTX 4090",24,450,340,230]];
+const MBS=[["B550","AM4","DDR4"],["B650","AM5","DDR5"],["X870","AM5","DDR5"],["B660 (DDR4)","LGA1700","DDR4"],["B760 (DDR5)","LGA1700","DDR5"],["Z790 (DDR5)","LGA1700","DDR5"],["Z890","LGA1851","DDR5"]];
+const CASES=[["Compacta (ITX)",290],["Mini torre",330],["Media torre",360],["Torre completa",420]];
+const GAMES=[["Cyberpunk 2077",95,170],["Fortnite",160,280],["Counter-Strike 2",320,480],["GTA V",190,260],["Call of Duty: Warzone",125,230],["Red Dead Redemption 2",100,190],["Baldur’s Gate 3",100,160],["Forza Horizon 5",140,260]];
+const $=id=>document.getElementById(id);
+const fill=(el,arr,sel=0)=>{el.innerHTML=arr.map((x,i)=>`<option value="${i}"${i==sel?" selected":""}>${x[0]}</option>`).join("")};
+fill($("cpu"),CPUS,2);fill($("gpu"),GPUS,4);fill($("mb"),MBS,1);fill($("cs"),CASES,2);
+let type="cpu";
+const cpu=()=>CPUS[$("cpu").value],gpu=()=>GPUS[$("gpu").value];
+
+function pct(a,b){return Math.round((a/b-1)*100)}
+function renderCmp(){
+  const D=type=="cpu"?CPUS:GPUS,gi=type=="cpu"?5:4;
+  const a=D[$("cA").value],b=D[$("cB").value];
+  const s=pct(a[gi],b[gi]);
+  let h=`<b>${a[0]}</b> frente a <b>${b[0]}</b><br>`;
+  h+=s==0?"Rendimiento en juegos equivalente.":`En juegos, <b>${s>0?a[0]:b[0]}</b> rinde aproximadamente un <span class="big" style="font-size:1.3rem">${Math.abs(s>0?s:pct(b[gi],a[gi]))}%</span> más.`;
+  if(type=="cpu"){const m=pct(a[6],b[6]);h+=`<br>Multinúcleo: ${m==0?"similar":(m>0?a[0]:b[0])+" un "+Math.abs(m>0?m:pct(b[6],a[6]))+"% superior"}.<br><small>${a[0]}: ${a[2]}N/${a[3]}H, socket ${a[1]}, ~${a[4]} W · ${b[0]}: ${b[2]}N/${b[3]}H, socket ${b[1]}, ~${b[4]} W</small>`;}
+  else h+=`<br><small>${a[0]}: ${a[1]} GB, ${a[2]} W · ${b[0]}: ${b[1]} GB, ${b[2]} W</small>`;
+  $("cmpRes").innerHTML=h;
+  const mx=Math.max(...D.map(x=>x[gi])),idx=D.map((x,i)=>[x,i]).sort((p,q)=>q[0][gi]-p[0][gi]);
+  $("rank").innerHTML=idx.map(([x,i])=>`<div class="row${i==$("cA").value||i==$("cB").value?" hl":""}"><span>${x[0]}</span><div class="bar"><i style="width:${x[gi]/mx*100}%"></i></div><b>${x[gi]}</b></div>`).join("");
+}
+function setType(t){type=t;$("tCpu").classList.toggle("on",t=="cpu");$("tGpu").classList.toggle("on",t=="gpu");
+  const D=t=="cpu"?CPUS:GPUS;fill($("cA"),D,t=="cpu"?3:6);fill($("cB"),D,t=="cpu"?5:12);renderCmp()}
+$("tCpu").onclick=()=>setType("cpu");$("tGpu").onclick=()=>setType("gpu");
+$("cA").onchange=$("cB").onchange=renderCmp;
+
+function renderFps(){
+  const c=cpu(),g=gpu(),k=+$("res").value*0+(+$("res").value),q=+$("qual").value;
+  let tot=0,gl=0;
+  $("fpsBody").innerHTML=GAMES.map(([n,gb,cb])=>{
+    const gf=gb*g[4]/100*k*q,cf=cb*c[5]/100,f=Math.pow(Math.pow(gf,-4)+Math.pow(cf,-4),-.25);
+    const lim=gf<cf*.85?"Gráfica":cf<gf*.85?"Procesador":"Equilibrado";if(lim=="Gráfica")gl++;tot+=f;
+    const col=f>=100?"ok":f>=60?"":"bad";
+    return `<tr><td>${n}</td><td class="${col}"><b>${Math.round(f)}</b> FPS</td><td>${lim}</td></tr>`}).join("");
+  const avg=Math.round(tot/GAMES.length);
+  $("fpsSum").innerHTML=`Media estimada: <span class="big">${avg} FPS</span><br>${avg>=100?"Excelente para monitores de alta frecuencia.":avg>=60?"Fluido para jugar a 60 FPS.":"Por debajo de 60 FPS: baja la calidad o la resolución."}`;
+}
+["res","qual"].forEach(i=>$(i).onchange=renderFps);
+
+function renderCompat(){
+  const c=cpu(),g=gpu(),m=MBS[$("mb").value],r=$("ram").value,cs=CASES[$("cs").value],pw=+$("pw").value,need=psuCalc().rec;
+  const L=[];const add=(s,t)=>L.push([s,t]);
+  c[1]==m[1]?add("ok",`Socket compatible: ${c[0]} y la placa ${m[0]} usan ${m[1]}.`):add("bad",`Socket incompatible: ${c[0]} usa ${c[1]} y la placa ${m[0]} usa ${m[1]}.`);
+  r==m[2]?add("ok",`La RAM ${r} es compatible con la placa ${m[0]}.`):add("bad",`La placa ${m[0]} solo admite ${m[2]}; has elegido ${r}.`);
+  if(c[1]==m[1]){
+    if(/13600K|14700K|14900K/.test(c[0])&&/B660/.test(m[0]))add("warn","Esta placa puede requerir actualizar la BIOS para reconocer el procesador.");
+    if(/9800X3D/.test(c[0])&&m[0]=="B650")add("warn","Las placas B650 pueden requerir actualizar la BIOS para los Ryzen serie 9000.");
+  }
+  g[3]<=cs[1]-10?add("ok",`La ${g[0]} (~${g[3]} mm) cabe en la caja (máx. ${cs[1]} mm).`):g[3]<=cs[1]?add("warn",`La ${g[0]} (~${g[3]} mm) entra muy justa en la caja (máx. ${cs[1]} mm). Comprueba el modelo exacto.`):add("bad",`La ${g[0]} (~${g[3]} mm) es demasiado larga para la caja (máx. ${cs[1]} mm).`);
+  pw>=need?add("ok",`La fuente de ${pw} W cubre la recomendación de ${need} W.`):pw>=need*.85?add("warn",`La fuente de ${pw} W queda justa; se recomiendan ${need} W.`):add("bad",`La fuente de ${pw} W es insuficiente; se recomiendan ${need} W.`);
+  if(g[2]>=300)add("warn","Esta gráfica suele necesitar conectores de alimentación de 12VHPWR o varios PCIe de 8 pines. Revisa que tu fuente los incluya.");
+  const bad=L.filter(x=>x[0]=="bad").length,w=L.filter(x=>x[0]=="warn").length;
+  const sym={ok:"✔",warn:"!",bad:"✖"};
+  $("chks").innerHTML=`<div class="res" style="margin:0 0 8px"><b>${bad?"Hay "+bad+" incompatibilidad"+(bad>1?"es":""):w?"Compatible, con "+w+" aviso"+(w>1?"s":""):"Todo compatible"}</b></div>`+L.map(([s,t])=>`<div class="chk"><span class="ic ${s}">${sym[s]}</span><span>${t}</span></div>`).join("");
+}
+["mb","ram","cs","pw"].forEach(i=>$(i).onchange=$(i).oninput=renderCompat);
+
+function psuCalc(){
+  const c=cpu(),g=gpu(),oc=$("oc").checked?1.15:1;
+  const parts=[["Procesador",c[4]*oc,"#2f5bff"],["Gráfica",g[2]*oc,"#12805c"],["Placa y otros",60,"#b26a00"],["RAM",+$("nr").value*5,"#8a3ffc"],["Almacenamiento",+$("ns").value*5+$("nh").value*10,"#c62828"],["Ventiladores",+$("nf").value*3,"#5d6678"]];
+  const tot=parts.reduce((a,p)=>a+p[1],0);
+  return{parts,tot:Math.round(tot),rec:Math.ceil(tot*1.4/50)*50};
+}
+function renderPsu(){
+  const p=psuCalc();
+  $("psuRes").innerHTML=`Consumo máximo estimado: <b>${p.tot} W</b><br>Fuente recomendada: <span class="big">${p.rec} W</span>
+  <div class="stack">${p.parts.map(x=>`<div title="${x[0]}" style="width:${x[1]/p.tot*100}%;background:${x[2]}"></div>`).join("")}</div>
+  <small>${p.parts.map(x=>`<span style="color:${x[2]}">■</span> ${x[0]}: ${Math.round(x[1])} W`).join(" &nbsp; ")}</small><br><small>Incluye un margen del 40 % para picos de consumo y eficiencia. Busca fuentes con certificación 80 Plus Bronze o superior.</small>`;
+}
+["nr","ns","nh","nf"].forEach(i=>$(i).oninput=()=>{renderPsu();renderCompat()});$("oc").onchange=()=>{renderPsu();renderCompat()};
+
+function all(){renderFps();renderPsu();renderCompat()}
+$("cpu").onchange=$("gpu").onchange=all;
+$("tabs").onclick=e=>{const t=e.target.dataset.t;if(!t)return;
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b==e.target));
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==t))};
+setType("cpu");all();
+</script>
+</body>
+</html>
